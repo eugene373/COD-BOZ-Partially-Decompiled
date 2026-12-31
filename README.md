@@ -200,6 +200,30 @@ To (re-)apply the patch:
 python buildtools/disable_sig_check.py
 ```
 
+## Online play with iOS
+
+The iOS release (1.3.5) uses the same online servers as Android, but encodes
+peer addresses differently and handles Dead Ops items in another way.
+`buildtools/online/patch_boz.py` changes the game code in `boz.s3e` to handle
+both. The `boz.s3e` in this repo and `buildtools/boz/decompressed.s3e` already
+have these patches, so `boz_s3e_tool.py repack` keeps them.
+
+To patch another `boz.s3e`, or to update one after a change:
+```
+python buildtools/online/patch_boz.py path/to/boz.s3e
+```
+
+`patches.c` has the new code and explains the differences. `build.sh` compiles
+it to `patches.bin` with the Android NDK:
+```
+LLVM_BIN="$ANDROID_NDK/toolchains/llvm/prebuilt/<host>/bin" buildtools/online/build.sh
+```
+
+The game also reports its version to the server after login. Increase
+`ONLINE_REVISION` in `patch_boz.py` when a change affects other players.
+
+Voice chat with iOS is not supported.
+
 ## Building
 
 ```
